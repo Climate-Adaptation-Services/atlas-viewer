@@ -17,6 +17,10 @@
  * @property {string} [historicalResolution] - Spatial resolution for historical data
  * @property {string} [projectionResolution] - Spatial resolution for projection data
  * @property {string} [resolution] - Fallback resolution (used when same for both periods)
+ * @property {Partial<Record<'Past'|'2050'|'2080', string>>} [periods] - What each time step means for this layer, shown in the "Time period" info tooltip (e.g. Past: 'modelled estimate for 2025'). Layers without it get the default climate periods (1981–2010 / 2036–2065 / 2066–2095).
+ * @property {string} [classification] - How the legend classes were chosen (shown as a "Classes" row in the info panel)
+ * @property {string} [classificationUrl] - Link for the classification method
+ * @property {string} [scenarioLabel] - Scenario shown in the info panel for 2050/2080 when the layer does not follow the Low/High climate scenario
  * @property {Record<string, Partial<LayerInfo>>} [byCountry] - Per-country overrides (lowercase country code), merged over the base entry by getLayerInfo
  */
 
@@ -137,7 +141,29 @@ export const layerInfo = {
   'Urban population': {
     description: 'Agglomerations with over 10,000 people.',
     source: 'Africapolis',
-    sourceUrl: 'https://africapolis.org/'
+    sourceUrl: 'https://africapolis.org/',
+    periods: { Past: 'population in 2025', '2050': 'projected population in 2050' }
+  },
+  'Population density': {
+    description: 'Modelled estimate of the number of people per km² in 2025, on a 1 km grid. These are not census counts: WorldPop distributes census-based population figures across the grid using satellite and other geographic data. Classes follow the Degree of Urbanisation thresholds (50, 300 and 1,500 people per km²). Population is only mapped where satellite data detect built-up settlement; other areas show as "No settlements detected". This does not mean nobody lives there: small or scattered dwellings can be missed.',
+    projectionDescription: 'Projected number of people per km² under the "middle of the road" socioeconomic scenario (SSP2). As in 2025, people are only mapped where settlement is detected or projected. The projections also concentrate people in and around larger settlements, so some sparsely populated rural areas that are populated in 2025 turn to "No settlements detected". This follows from how the model works and does not mean nobody will live there.',
+    historicalSource: 'WorldPop Global2 R2025A v1 (constrained)',
+    historicalSourceUrl: 'https://hub.worldpop.org/geodata/listing?id=136',
+    projectionSource: 'WorldPop FuturePop SSP population projections, R2026A v1.0',
+    projectionSourceUrl: 'https://data.worldpop.org/repo/prj/FuturePop/SSPs_1km_v1/R2026A/',
+    baseline: '2025',
+    resolution: '1 km',
+    // Only the density thresholds are borrowed; the full method also uses the
+    // population size of contiguous clusters, so this is not a DEGURBA map.
+    classification: 'Density thresholds of the Degree of Urbanisation',
+    classificationUrl: 'https://human-settlement.emergency.copernicus.eu/degurba.php',
+    // The map always shows SSP2, whatever the Low/High climate toggle says.
+    scenarioLabel: 'SSP2 (middle of the road)',
+    periods: {
+      Past: 'modelled estimate for 2025',
+      '2050': 'projection for 2050 (SSP2)',
+      '2080': 'projection for 2080 (SSP2)'
+    }
   },
   'Agroclimatic zones': {
     description: 'Agro-ecological zones based on climate and soil conditions.',
@@ -309,6 +335,19 @@ for (const [name, intensity] of Object.entries(WORK_INTENSITIES)) {
     historicalResolution: '0.5°',
     projectionResolution: '0.5°'
   };
+}
+
+// Gridded ISIMIP indicators (every entry on the 1985–2014 baseline): the past is
+// modelled, not observed, and on a different reference period than the climate
+// layers; the future windows follow scripts/build_ghana_grid_indicators.py.
+for (const info of Object.values(layerInfo)) {
+  if (info.baseline === '1985–2014' && !info.periods) {
+    info.periods = {
+      Past: 'modelled data for 1985–2014',
+      '2050': 'projected change for 2036–2065',
+      '2080': 'projected change for 2066–2095'
+    };
+  }
 }
 
 /**

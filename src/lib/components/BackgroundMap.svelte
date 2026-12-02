@@ -8,7 +8,7 @@
   import Legend from "./Legend.svelte"
   import { getCountryConfig } from "$lib/config/countries.js"
   import { styleGeoJsonFeature, getLegendItems } from "$lib/utils/geojsonStyles.js"
-  import { isContextLayer, getContextLayerConfig, getAezColor } from "$lib/config/contextLayers.js"
+  import { isContextLayer, getContextLayerConfig, getWmsStyle, getAezColor } from "$lib/config/contextLayers.js"
   import { isGeojsonLayer, getGeojsonLayerConfig, getGeojsonLayerUrl } from "$lib/config/geojsonLayers.js"
 
   /** @type {any} */
@@ -186,7 +186,8 @@ function getLayerId(datalaag, time, scenario) {
 
   /** Whether a layer's data/style depends on the global time/scenario. @param {string} name */
   function isTimeSensitive(name) {
-    if (isContextLayer(name)) return name.toLowerCase() === 'urban population';
+    // Context layers: the population points, plus WMS layers that switch style per time step.
+    if (isContextLayer(name)) return name.toLowerCase() === 'urban population' || !!getContextLayerConfig(name, countryCode)?.wmsStyleByTime;
     if (isGeojsonLayer(name)) return !!(/** @type {any} */ (getGeojsonLayerConfig(name))?.supportsTimeScenario);
     return baseLayerCodes[name] !== undefined; // climate layers
   }
@@ -384,7 +385,7 @@ function getLayerId(datalaag, time, scenario) {
     if (layerConfig?.type === "wms") {
       const layer = L.tileLayer.wms(layerConfig.wmsEndpoint, {
         layers: layerConfig.wmsLayer,
-        styles: layerConfig.wmsStyle || "",
+        styles: getWmsStyle(layerConfig, time),
         format: "image/png",
         transparent: true,
         version: layerConfig.wmsVersion || "1.3.0",

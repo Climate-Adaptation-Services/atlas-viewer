@@ -21,6 +21,7 @@ import { gridIndicatorAvailability } from "$lib/config/gridIndicatorLayers.js"
  * @property {string} [africapolisCode] - Lowercase country code used in the Africapolis population filenames (e.g. 'ken', 'gha')
  * @property {string} [agroZonesFilename] - Filename of the agro-ecological zones GeoJSON for this country (Agroclimatic zones layer)
  * @property {Record<string, LayerAvailability>} [layerAvailability] - Data availability per layer
+ * @property {string} [defaultLayer] - Layer shown when the viewer opens on this country and none of the selected layers exist for it (the global default is "Average temperature", which Ghana does not have)
  * @property {{ url: string, source: string }} [hazardExternalLink] - External source for hazard data when this country has no in-tool hazard layers. Shown as a link-out card under the Hazards category.
  */
 
@@ -98,6 +99,7 @@ export const countryConfigs = {
     cropDeltasFilename: "ghana_admin2_deltas.geojson",
     africapolisCode: "gha",
     agroZonesFilename: "ghana_agro.geojson",
+    defaultLayer: "Heat stress",
     // Ghana has no temperature/rainfall hazard layers of its own; those maps are
     // published by the national met service. The Hazards category shows this
     // link-out card only while no in-tool hazard layer is available — the
@@ -117,6 +119,9 @@ export const countryConfigs = {
       "Desertification risk": { times: ["Past"], hasScenarios: false },
       // Context — urban population (Africapolis agglomerations, 2025 + 2050).
       "Urban population": { times: ["Past", "2050"], hasScenarios: false },
+      // Context — WorldPop population density, 1 km (WMS, cia_ghana). Past = 2025;
+      // 2050/2080 = SSP2 only, so no Low/High toggle (the popup shows the SSP range).
+      "Population density": { times: ["Past", "2050", "2080"], hasScenarios: false },
       // Context — agro-ecological zones (8 zones, colored on the `Name` property).
       "Agroclimatic zones": { times: ["Past"], hasScenarios: false },
       // Impact theme — crop yield change layers (share ghana_admin2_deltas.geojson).

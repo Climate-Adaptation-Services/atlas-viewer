@@ -14,6 +14,8 @@
  * @property {string} [wmsEndpoint] - WMS service endpoint (when type is 'wms')
  * @property {string} [wmsLayer] - WMS layer name (when type is 'wms')
  * @property {string} [wmsStyle] - WMS style name (when type is 'wms')
+ * @property {Record<string, string>} [wmsStyleByTime] - WMS style per layer time ('Past' | '2050' | '2080'), for a multi-band coverage where each style draws a different band. Wins over wmsStyle; see getWmsStyle.
+ * @property {string} [wmsPopup] - Name of a custom popup builder for the GetFeatureInfo result ('populationDensity'); default is the GRAY_INDEX label popup
  * @property {string} [wmsVersion] - WMS version, e.g. '1.3.0' (when type is 'wms')
  * @property {string|null} [legendUrl] - Full GetLegendGraphic URL (when type is 'wms')
  * @property {Array<{color: string, label: string}>} [legendItems] - Legend drawn by the viewer itself (colour swatch + label). Takes precedence over legendUrl; use it when the server's GetLegendGraphic does not match what the map actually draws.
@@ -233,6 +235,45 @@ export const contextLayerConfigs = {
     clickThreshold: 0,
     popupOptions: { maxWidth: 300, minWidth: 200, className: "compact-popup" },
   },
+  "Population density": {
+    name: "Population density",
+    type: "wms",
+    // One 11-band coverage per country (people per km², 1 km): band 1 = 2025,
+    // bands 2–6 = 2050 SSP1–5, bands 7–11 = 2080 SSP1–5. Built by
+    // scripts/build_worldpop_density.py. Each style draws one band in the same
+    // five Degree of Urbanisation classes; the popup reads all 11 bands from a
+    // single GetFeatureInfo (see utils/populationPopup.js).
+    // No base endpoint: the layer only exists for countries listed in byCountry
+    // (and in that country's layerAvailability).
+    attribution: "WorldPop",
+    wmsVersion: "1.3.0",
+    wmsPopup: "populationDensity",
+    legendUrl: null,
+    // Drawn by the viewer so the legend is identical for every time step —
+    // colours and breaks mirror the SLDs.
+    legendItems: [
+      { color: "#54278F", label: "More than 1,500" },
+      { color: "#756BB1", label: "300 – 1,500" },
+      { color: "#9E9AC8", label: "50 – 300" },
+      { color: "#CBC9E2", label: "Fewer than 50" },
+      { color: "#F7F7F7", label: "No settlements detected" },
+    ],
+    byCountry: {
+      ghana: {
+        wmsEndpoint:
+          "https://climate-adaptation-services.geospatialhosting.com/geoserver/cia_ghana/wms",
+        wmsLayer: "ghana_population_density_v20261123",
+        wmsStyleByTime: {
+          Past: "ghana_population_density_2025",
+          "2050": "ghana_population_density_2050",
+          "2080": "ghana_population_density_2080",
+        },
+      },
+    },
+    getPopupContent: () => null,
+    clickThreshold: 0,
+    popupOptions: { maxWidth: 360, minWidth: 300, className: "compact-popup" },
+  },
 }
 
 /**
@@ -310,4 +351,21 @@ export function getContextLayerConfig(layerName, countryCode) {
   if (!base) return null
   const override = countryCode ? base.byCountry?.[countryCode.toLowerCase()] : null
   return override ? { ...base, ...override } : base
+}
+
+/**
+ * WMS style to request for a context layer at a given layer time. Layers with
+ * `wmsStyleByTime` switch style (= band) per time step; anything that is not
+ * 2050/2080 counts as 'Past'. Falls back to the fixed `wmsStyle`.
+ * @param {ContextLayerConfig|null} config
+ * @param {string} [time]
+ * @returns {string}
+ */
+export function getWmsStyle(config, time) {
+  const byTime = config?.wmsStyleByTime
+  if (byTime) {
+    const key = time === "2050" || time === "2080" ? time : "Past"
+    return byTime[key] || byTime.Past || ""
+  }
+  return config?.wmsStyle || ""
 }

@@ -178,6 +178,7 @@
       "Days above 35°C": "Days",
       "Dry spells": "Dry spells",
       "Urban population": "People",
+      "Population density": "People per km²",
       "River Flood": "Inundation depth",
       "Livestock density": "TLU/km²",
     }
@@ -437,10 +438,20 @@
             <span class="info-value">{displayedResolution}</span>
           </div>
         {/if}
+        {#if layerInfoData.classification}
+          <div class="info-row">
+            <span class="info-label">Classes:</span>
+            {#if layerInfoData.classificationUrl}
+              <a class="info-link" href={layerInfoData.classificationUrl} target="_blank" rel="noopener noreferrer">{layerInfoData.classification}</a>
+            {:else}
+              <span class="info-value">{layerInfoData.classification}</span>
+            {/if}
+          </div>
+        {/if}
         {#if isShowingChange}
           <div class="info-row">
             <span class="info-label">Scenario:</span>
-            <span class="info-value">{scenarioLabel}</span>
+            <span class="info-value">{layerInfoData.scenarioLabel || scenarioLabel}</span>
           </div>
         {/if}
       </div>

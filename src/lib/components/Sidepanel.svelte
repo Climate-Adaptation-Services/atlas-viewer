@@ -2,6 +2,7 @@
   import { scenario, time, category, selectedLayers, layerOpacity, layerTime, layerScenario, focusedLayer } from "$lib/stores.js"
   import { page } from "$app/stores"
   import { getCountryConfig } from "$lib/config/countries.js"
+  import { getLayerInfo } from "$lib/config/layerInfo.js"
   import {
     hazardThemeLayerMap,
     hazardThemes,
@@ -13,7 +14,7 @@
   } from "$lib/config/categories.js"
   import { cropImpactLayerNames } from "$lib/config/geojsonLayers.js"
   import { gridImpactGroups } from "$lib/config/gridIndicatorLayers.js"
-  import { createEventDispatcher } from "svelte"
+  import { createEventDispatcher, tick } from "svelte"
 
   const dispatch = createEventDispatcher()
 
@@ -179,6 +180,18 @@
     if (first) { selectedTime = first.id; time.set(first.name); layerTime.update(m => ({ ...m, [focused]: first.name })) }
   }
 
+  // Keep the selection valid for this country: when none of the selected layers
+  // exist here (e.g. the global default "Average temperature" on Ghana), switch
+  // to the country's own default layer. Never overrides a valid selection.
+  $: if (countryConfig?.defaultLayer && isLayerAvailable(countryConfig.defaultLayer)
+      && $selectedLayers.length && !$selectedLayers.some(isLayerAvailable)) {
+    // Deferred to after this update: changing the selection from inside a
+    // reactive block would leave `focused` (computed earlier in the same pass)
+    // stale, so the time/scenario controls would still describe the old layer.
+    const layer = countryConfig.defaultLayer
+    tick().then(() => showLayer(layer))
+  }
+
   // Keep the selected category valid for this country
   $: if (availableCategories.length && !availableCategories.some(c => c.id === $category)) {
     category.set(availableCategories[0].id)
@@ -299,13 +312,21 @@
     if (html) {
       tooltip.innerHTML = html
     } else if (tooltipId === 'time') {
-      tooltip.innerHTML = `
-        <ul style="margin: 0; padding: 0; list-style: none;">
-          <li style="padding: 2px 0;"><strong style="color: #017e9f;">Past:</strong> observed data for 1981–2010</li>
-          <li style="padding: 2px 0;"><strong style="color: #017e9f;">2050:</strong> projected data for 2036–2065</li>
-          <li style="padding: 2px 0;"><strong style="color: #017e9f;">2080:</strong> projected data for 2066–2095</li>
-        </ul>
-      `
+      // What each time step means differs per layer (30-year climate windows,
+      // single years for population, another baseline for the ISIMIP grids), so
+      // read it from the focused layer's `periods`; the climate windows are the
+      // default. Only the steps this layer actually offers are listed.
+      /** @type {Record<string, string>} */
+      const defaults = {
+        Past: 'observed data for 1981–2010',
+        '2050': 'projected data for 2036–2065',
+        '2080': 'projected data for 2066–2095',
+      }
+      const periods = /** @type {Record<string, string>} */ ((focused && getLayerInfo(focused, countryCode)?.periods) || defaults)
+      const rows = availableTimeOptions
+        .filter((o) => periods[o.name])
+        .map((o) => `<li style="padding: 2px 0;"><strong style="color: #017e9f;">${o.name}:</strong> ${periods[o.name]}</li>`)
+      tooltip.innerHTML = `<ul style="margin: 0; padding: 0; list-style: none;">${rows.join('')}</ul>`
     } else if (tooltipId === 'scenario') {
       tooltip.innerHTML = `
         <ul style="margin: 0; padding: 0; list-style: none;">

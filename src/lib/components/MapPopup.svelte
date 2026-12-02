@@ -5,6 +5,7 @@
   import { isPointInCountry, isPointInGeometry } from '$lib/utils/geo.js';
   import { prepareChartData, renderPopupChart } from '$lib/utils/popupChart.js';
   import { isContextLayer, getContextLayerConfig } from '$lib/config/contextLayers.js';
+  import { buildPopulationDensityPopup } from '$lib/utils/populationPopup.js';
   import { getClimateLayerConfig } from '$lib/config/climateLayers.js';
   import { isGeojsonLayer, isCropImpactLayer, getCropKey } from '$lib/config/geojsonLayers.js';
   import { getCountryConfig } from '$lib/config/countries.js';
@@ -180,6 +181,12 @@
             const resp = await fetch(url);
             const data = await resp.json();
             const props = data?.features?.[0]?.properties || {};
+            // Multi-band population coverage: its own popup (value for the
+            // layer's time + range across SSPs) instead of a GRAY_INDEX label.
+            if (layerConfig.wmsPopup === 'populationDensity') {
+              popup.setContent(buildPopulationDensityPopup(props, $time));
+              return;
+            }
             // GRAY_INDEX raster value. Binary layers (1 = present, 0 = absent)
             // label via wmsValueLabels; classified layers via wmsClassLabels.
             // wmsNoDataValues lists fill values to treat as "no data" (e.g. 128).

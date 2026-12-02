@@ -42,7 +42,7 @@ export const hazardThemeLayerMap = {
 // gridded impact indicators (labour productivity, tree cover, PV, wind).
 export const impactLayers = [...cropImpactLayerNames, ...gridImpactLayerNames]
 export const solutionLayers = ["Bund suitability", "Tree cover (FMNR) suitability"]
-export const contextLayers = ["Urban population", "Agroclimatic zones", "Livestock density"]
+export const contextLayers = ["Urban population", "Population density", "Agroclimatic zones", "Livestock density"]
 
 // Hazard sub-theme buttons (id, label, icon)
 export const hazardThemes = [
