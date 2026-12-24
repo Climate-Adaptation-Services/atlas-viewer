@@ -259,7 +259,8 @@ export const contextLayerConfigs = {
     type: "wms",
     // One 11-band coverage per country (people per km², 1 km): band 1 = 2025,
     // bands 2–6 = 2050 SSP1–5, bands 7–11 = 2080 SSP1–5. Built by
-    // scripts/build_worldpop_density.py. Each style draws one band in the same
+    // build_worldpop_density.py, kept with the data on the project drive
+    // (Climate atlas/Data/worldpop/scripts), not in this repo. Each style draws one band in the same
     // five Degree of Urbanisation classes; the popup reads all 11 bands from a
     // single GetFeatureInfo (see utils/populationPopup.js).
     // No base endpoint: the layer only exists for countries listed in byCountry

@@ -2,7 +2,7 @@
  * Popup content for the "Population density" WMS layer.
  *
  * The GeoServer coverage carries 11 bands of people per km² (built by
- * scripts/build_worldpop_density.py), and one GetFeatureInfo returns them all:
+ * build_worldpop_density.py, kept with the data outside this repo), and one GetFeatureInfo returns them all:
  *   Band1        2025              (WorldPop Global2 R2025A)
  *   Band2–Band6  2050, SSP1–SSP5   (WorldPop FuturePop R2026A v1.0)
  *   Band7–Band11 2080, SSP1–SSP5
