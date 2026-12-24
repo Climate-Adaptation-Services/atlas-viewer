@@ -45,7 +45,10 @@ export const countryConfigs = {
       "Days above 20 mm": { times: ["Past", "2050", "2080"], hasScenarios: true },
       "Dry spells": { times: ["Past", "2050", "2080"], hasScenarios: true },
       // WMS raster from the cia_zimbabwe GeoServer workspace (drought hazard theme)
-      "Desertification risk": { times: ["Past"], hasScenarios: false }
+      "Desertification risk": { times: ["Past"], hasScenarios: false },
+      // Context — WorldPop population density, 1 km (WMS, cia_zimbabwe). Past = 2025;
+      // 2050/2080 = SSP2 only, so no Low/High toggle (the popup shows the SSP range).
+      "Population density": { times: ["Past", "2050", "2080"], hasScenarios: false }
     }
   },
   kenya: {
@@ -83,8 +86,9 @@ export const countryConfigs = {
       "Millet": { times: ["2050", "2080"], hasScenarios: true },
       "Pigeon peas": { times: ["2050", "2080"], hasScenarios: true },
       "Potatoes": { times: ["2050", "2080"], hasScenarios: true },
-      // Context layers - Population only has Past (2025) and 2050, no scenarios
-      "Urban population": { times: ["Past", "2050"], hasScenarios: false },
+      // Context — WorldPop population density, 1 km (WMS, cia_kenya). Past = 2025;
+      // 2050/2080 = SSP2 only, so no Low/High toggle (the popup shows the SSP range).
+      "Population density": { times: ["Past", "2050", "2080"], hasScenarios: false },
       "River Flood": { times: ["Past"], hasScenarios: false },
       "Agroclimatic zones": { times: ["Past"], hasScenarios: false },
       "Livestock density": { times: ["Past"], hasScenarios: false },

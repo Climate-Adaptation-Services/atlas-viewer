@@ -10,18 +10,24 @@
 #   scripts/fetch_worldpop_futurepop.sh            # all five SSPs
 #   scripts/fetch_worldpop_futurepop.sh 2 3        # only SSP2 and SSP3
 #
+#   WORLDPOP_DATA_DIR=/path/to/data scripts/fetch_worldpop_futurepop.sh
+#
 # Needs: curl, bsdtar, GDAL. The 2025 country rasters (Global2 R2025A, 1 km
-# constrained) must already be in build/worldpop/raw/ — their extent defines
+# constrained) must already be in <data folder>/raw/ — their extent defines
 # the clip window so every year lands on the same grid.
 set -euo pipefail
 
 BASE="https://data.worldpop.org/repo/prj/FuturePop/SSPs_1km_v1/R2026A/population"
 YEARS="2050 2080"
 COUNTRIES="gha ken zwe"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)/build/worldpop"
+# Data folder: build/worldpop in the repo by default, or $WORLDPOP_DATA_DIR.
+ROOT="${WORLDPOP_DATA_DIR:-$(cd "$(dirname "$0")/.." && pwd)/build/worldpop}"
 RAW="$ROOT/raw"
-TMP="$ROOT/tmp"
-mkdir -p "$RAW" "$TMP"
+# The global rasters are unpacked in the system temp folder, not in the data
+# folder, so a synced drive never has to upload them.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$RAW"
 
 SSPS="${*:-1 2 3 4 5}"
 

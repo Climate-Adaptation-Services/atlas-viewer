@@ -288,6 +288,31 @@ export const contextLayerConfigs = {
           "2080": "ghana_population_density_2080",
         },
       },
+      kenya: {
+        // Kenya deliberately reuses Ghana's styles on GeoServer (same classes
+        // and colours). Those live in workspace cia_ghana, so this goes
+        // through the global /wms endpoint with a workspace-prefixed layer name;
+        // via cia_kenya/wms the styles are not found.
+        wmsEndpoint:
+          "https://climate-adaptation-services.geospatialhosting.com/geoserver/wms",
+        wmsLayer: "cia_kenya:kenya_population_density_v20261223",
+        wmsStyleByTime: {
+          Past: "ghana_population_density_2025",
+          "2050": "ghana_population_density_2050",
+          "2080": "ghana_population_density_2080",
+        },
+      },
+      zimbabwe: {
+        // Reuses Ghana's styles, like Kenya (see above).
+        wmsEndpoint:
+          "https://climate-adaptation-services.geospatialhosting.com/geoserver/wms",
+        wmsLayer: "cia_zimbabwe:zimbabwe_population_density_v20261223",
+        wmsStyleByTime: {
+          Past: "ghana_population_density_2025",
+          "2050": "ghana_population_density_2050",
+          "2080": "ghana_population_density_2080",
+        },
+      },
     },
     getPopupContent: () => null,
     clickThreshold: 0,
